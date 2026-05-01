@@ -2,12 +2,13 @@ from enum import Enum
 from pydantic import BaseModel, Field
 import json
 import anthropic
+import os
+from pathlib import Path
+
 # Load env variables
 from dotenv import load_dotenv
-import os
 
-load_dotenv()
-os.environ["ANTHROPIC_API_KEY"] = os.getenv("ANTHROPIC_API_KEY")
+DEFAULT_MODEL = "claude-sonnet-4-20250514"
 
 # ==========================================
 # 0. DEFINE YOUR ACTUAL SCHEMA
@@ -41,8 +42,6 @@ class GridStatusReport(BaseModel):
 # 0.3. Generate the JSON Schema that Anthropic understands (Pydantic v2)
 # This is what we'll pass to the Claude API
 report_schema = GridStatusReport.model_json_schema()
-print("Generated JSON Schema for GridStatusReport:")
-print(json.dumps(report_schema, indent=2))
 
 # ==========================================
 # 1. DEFINE YOUR ACTUAL PYTHON FUNCTIONS
@@ -100,8 +99,12 @@ tools = [
 # 3. THE AGENTIC LOOP
 # ==========================================
 def run_controlling_agent():
+    load_dotenv(dotenv_path=Path.cwd() / ".env")
+    load_dotenv()
+
     # Initialize the client (Make sure your ANTHROPIC_API_KEY is in your environment variables)
     client = anthropic.Anthropic()
+    model = os.getenv("ANTHROPIC_MODEL", DEFAULT_MODEL)
 
     # When calling the API, you can force the use of the tool if you already have the data
     # (Note: In a complete ReAct loop, the agent decides when to use it, but you can
@@ -126,7 +129,7 @@ def run_controlling_agent():
     
     # Step 1: Send the prompt and the tools to Claude
     response = client.messages.create(
-        model="claude-sonnet-4-6",
+        model=model,
         max_tokens=500,
         tools=tools,
         messages=messages
@@ -186,7 +189,7 @@ def run_controlling_agent():
         # Step 5: Send the tool results back to Claude so it can continue reasoning
         print("\nSending tool results back to Claude...")
         response = client.messages.create(
-            model="claude-sonnet-4-6",
+            model=model,
             max_tokens=1000,
             tools=tools,
             messages=messages
@@ -196,6 +199,8 @@ def run_controlling_agent():
     print("\n--- Final Recommendation ---")
     print(response.content[0].text)
 
-if __name__ == "__main__":
+def main():
     run_controlling_agent()
 
+if __name__ == "__main__":
+    main()

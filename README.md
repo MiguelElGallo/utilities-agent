@@ -23,10 +23,11 @@ This project contains examples for building controlling agents in the context of
 
 ## Prerequisites
 
-- Python 3.8+
+- Python 3.9+
+- [uv](https://docs.astral.sh/uv/)
 - An Anthropic API key
 
-## Installation
+## Setup
 
 1. Clone the repository:
    ```bash
@@ -34,31 +35,53 @@ This project contains examples for building controlling agents in the context of
    cd utilities-agent
    ```
 
-2. Install dependencies:
-   ```bash
-   pip install anthropic pydantic python-dotenv
-   ```
-
-3. Create a `.env` file in the project root with your API key:
+2. Create a `.env` file in the project root with your API key:
    ```
    ANTHROPIC_API_KEY=your-api-key-here
+   # Optional; defaults to claude-sonnet-4-20250514
+   # ANTHROPIC_MODEL=claude-sonnet-4-20250514
    ```
+
+No `pip install` step is required. `uv` reads `pyproject.toml` and `uv.lock`, creates the local environment, and installs dependencies when you run a command.
 
 ## Usage
 
 ### Run the basic agent
 ```bash
-python controlling_agent.py
+uv run controlling-agent
 ```
 
 ### Run the structured output agent
 ```bash
-python controlling_agent_json.py
+uv run controlling-agent-json
 ```
 
 ### List available models
 ```bash
-python list_models.py
+uv run list-models
+```
+
+You can still run the files directly through `uv` if you prefer:
+```bash
+uv run python controlling_agent.py
+uv run python controlling_agent_json.py
+uv run python list_models.py
+```
+
+## Run with uvx
+
+`uvx` runs the package in an isolated tool environment without installing it with `pip`.
+
+From a local checkout:
+```bash
+uvx --from . controlling-agent
+uvx --from . controlling-agent-json
+uvx --from . list-models
+```
+
+From Git:
+```bash
+uvx --from git+<repository-url> controlling-agent
 ```
 
 ## How It Works

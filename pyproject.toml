@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=77.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "utilities-agent"
+version = "0.1.0"
+description = "Python examples for agentic workflows with Claude and the Anthropic API."
+readme = "README.md"
+requires-python = ">=3.9"
+license = "MIT"
+dependencies = [
+    "anthropic>=0.97,<1",
+    "pydantic>=2,<3",
+    "python-dotenv>=1.2,<2",
+]
+
+[project.scripts]
+controlling-agent = "controlling_agent:run_controlling_agent"
+controlling-agent-json = "controlling_agent_json:main"
+list-models = "list_models:main"
+
+[tool.setuptools]
+py-modules = [
+    "controlling_agent",
+    "controlling_agent_json",
+    "list_models",
+]
